@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 Surprise Portal for Isha ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0b0711;
+      --plum: #26122e;
+      --rose-gold: #f3b5c4;
+      --champagne: #f5d69b;
+      --pink-glow: #ff8fab;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f9f3f8;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(182, 82, 134, 0.30), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(245, 214, 155, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 82%, rgba(124, 52, 108, 0.32), transparent 52%),
+        linear-gradient(165deg, #110918 0%, #1e1026 48%, #0a0710 100%);
+      overflow-x: hidden;
+    }
+
+    .font-serif-luxury {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Full-screen ambient bokeh & confetti canvases */
+    #ambientCanvas, #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #ambientCanvas { z-index: 0; }
+    #fxCanvas { z-index: 60; }
+
+    /* Frosted glass card */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(42, 26, 52, 0.72), rgba(20, 13, 28, 0.72));
+      border: 1px solid rgba(255, 224, 232, 0.16);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 26px;
+    }
+
+    /* Glowing primary button */
+    .glow-btn {
+      background: linear-gradient(135deg, #f5d69b 0%, #f3a6bc 55%, #ff8fab 100%);
+      color: #1c0e1d;
+      box-shadow:
+        0 10px 28px rgba(255, 143, 171, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+    .glow-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Smooth reveal transition for sections */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Golden scratch card */
+    .scratch-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 184px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 214, 155, 0.42);
+      background: radial-gradient(circle at top right, rgba(245, 214, 155, 0.18), rgba(26, 15, 34, 0.94));
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      transition: opacity 0.55s ease;
+      touch-action: none;
+    }
+    #scratchCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Ornate Certificate Frame */
+    .cert-frame {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 214, 155, 0.16), transparent 56%),
+        linear-gradient(160deg, rgba(46, 28, 52, 0.94), rgba(22, 13, 29, 0.96));
+      border: 1.5px solid rgba(245, 214, 155, 0.6);
+      box-shadow:
+        0 0 0 5px rgba(245, 214, 155, 0.08),
+        0 20px 46px rgba(0, 0, 0, 0.52);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    /* Animated Approved Stamp */
+    .approved-stamp {
+      position: absolute;
+      top: 18px;
+      right: 16px;
+      border: 2.5px solid #f5d69b;
+      color: #f5d69b;
+      background: rgba(30, 17, 36, 0.9);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      transform: rotate(-13deg) scale(2.3);
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 0 20px rgba(245, 214, 155, 0.42);
+      transition: transform 0.36s cubic-bezier(0.18, 1.4, 0.32, 1), opacity 0.25s ease;
+    }
+    .approved-stamp.show {
+      opacity: 1;
+      transform: rotate(-13deg) scale(1);
+    }
+
+    /* 3D Tap-to-Flip Promise Cards (no sticky hover bugs on touch) */
+    .promise-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .promise-inner {
+      position: relative;
+      width: 100%;
+      min-height: 118px;
+      transition: transform 0.58s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+    }
+    .promise-card.flipped .promise-inner {
+      transform: rotateY(180deg);
+    }
+    .promise-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 18px;
+    }
+    .promise-front {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(243, 181, 196, 0.3);
+    }
+    .promise-back {
+      background: linear-gradient(135deg, rgba(245, 214, 155, 0.2), rgba(255, 143, 171, 0.22));
+      border: 1px solid rgba(245, 214, 155, 0.52);
+      transform: rotateY(180deg);
+    }
+
+    /* Subtle floating motion */
+    @keyframes softFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: softFloat 3.8s ease-in-out infinite;
+    }
+
+    /* Floating hearts from Virtual Hug */
+    .floating-heart {
+      position: fixed;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 70;
+      animation: riseAndFade 2.6s ease-out forwards;
+    }
+    @keyframes riseAndFade {
+      0% { transform: translateY(0) scale(0.75) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-230px) scale(1.4) rotate(18deg); opacity: 0; }
+    }
+
+    /* Subtle vibe pulse indicator */
+    @keyframes vibePulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+    .vibe-active .vibe-dot {
+      animation: vibePulse 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Background ambient bokeh & sparkles -->
+  <canvas id="ambientCanvas"></canvas>
+  <!-- Confetti & celebratory particles -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Subtle Floating Vibe Toggle (visual only so it never breaks Instagram autoplay) -->
+  <button id="vibeToggle" type="button" aria-label="Toggle sparkle vibe" class="fixed top-4 right-4 z-50 vibe-active flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/35 border border-amber-200/30 backdrop-blur-md text-[11px] font-medium text-amber-100 shadow-lg">
+    <span class="vibe-dot inline-block w-2 h-2 rounded-full bg-amber-300"></span>
+    <span id="vibeLabel">Vibe: On</span>
+  </button>
+
+  <!-- Main mobile-first container (360px-430px optimized) -->
+  <main class="relative z-10 w-full max-w-md mx-auto px-4 pt-12 pb-16 space-y-7">
+
+    <!-- 1. HERO / WELCOME CARD -->
+    <section id="heroSection" class="glass-card p-6 sm:p-8 text-center relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-amber-200/30 text-amber-200 text-[11px] font-semibold tracking-wider uppercase mb-3">
+        <span>✨</span> 2027 Special • For Isha
+      </div>
+
+      <p class="text-xs text-rose-200/80 mb-4 px-1 leading-relaxed">
+        Thoda late sahi, par dil se! Kal raat Wi-Fi glitch aur laptop hosting drama ne kaam atka diya tha — finally tumhara 2027 portal yahan hai 😄
+      </p>
+
+      <h1 class="font-serif-luxury text-3xl sm:text-4xl font-bold leading-tight bg-gradient-to-r from-amber-100 via-pink-200 to-rose-300 bg-clip-text text-transparent">
+        Happy New Year 2027, Isha ✨
+      </h1>
+
+      <p class="mt-4 text-sm sm:text-[15px] leading-relaxed text-rose-100/85">
+        Yeh chhota sa corner sirf tumhare liye banaya hai — tumhari warmth, discipline aur unbreakable positive energy ke naam 💓
+      </p>
+
+      <div class="mt-7">
+        <button id="openSurpriseBtn" type="button" class="glow-btn w-full py-3.5 px-6 rounded-2xl font-semibold text-sm sm:text-base tracking-wide">
+          Open Your Surprise ✨
+        </button>
+      </div>
+
+      <p class="mt-4 text-[11px] text-rose-200/55 tracking-wide">
+        Tap below to unlock every section
+      </p>
+    </section>
+
+    <!-- 2. INTERACTIVE GOLDEN SCRATCH CARD -->
+    <section id="scratchSection" class="glass-card p-6 reveal-section">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-amber-200/90 font-semibold">Secret Note • 01</span>
+          <h2 class="font-serif-luxury text-xl font-semibold text-rose-50 mt-0.5">Golden Scratch Card</h2>
+        </div>
+        <span class="text-2xl float-slow">🎁</span>
+      </div>
+
+      <p class="text-xs text-rose-100/75 mb-4">
+        Golden layer ko finger se rub karke scratch karo aur 2027 ka secret message padho:
+      </p>
+
+      <div id="scratchWrapper" class="scratch-wrapper flex items-center justify-center p-5 text-center">
+        <!-- Secret text underneath -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-amber-200">Unlocked for Isha ✨</p>
+          <p class="text-sm sm:text-[15px] leading-relaxed font-medium text-rose-50">
+            "Sach bolun toh tumhari sabse rare quality yeh hai ki tum genuinely supportive ho, apne aap ko impressively discipline mein rakhti ho, aur jo ek baar than leti ho woh actually karke dikhati ho 💓"
+          </p>
+        </div>
+        <!-- Scratchable golden canvas -->
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+
+      <div class="mt-3.5 flex items-center justify-between">
+        <span id="scratchStatus" class="text-[11px] text-rose-200/70">Rub gently with your finger</span>
+        <button id="revealScratchBtn" type="button" class="text-xs font-semibold text-amber-200 hover:text-amber-100 underline underline-offset-4 px-2 py-1">
+          Tap to Reveal
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. OFFICIAL CUTIE PIE & STRONGEST GIRL CERTIFICATE 2027 -->
+    <section id="certificateSection" class="glass-card p-5 sm:p-6 reveal-section">
+      <div class="mb-4 text-center">
+        <span class="text-[11px] uppercase tracking-widest text-pink-200/90 font-semibold">Award • 02</span>
+        <h2 class="font-serif-luxury text-xl font-semibold text-rose-50 mt-0.5">Official Certificate</h2>
+      </div>
+
+      <div class="cert-frame p-5 sm:p-6 text-center">
+        <!-- Animated APPROVED stamp -->
+        <div id="approvedStamp" class="approved-stamp">APPROVED ✓</div>
+
+        <div class="text-3xl mb-2">🏆</div>
+        <h3 class="font-serif-luxury text-lg sm:text-xl font-bold tracking-wide text-amber-200 leading-snug">
+          Official Cutie Pie &amp; Strongest Girl Certificate 2027
+        </h3>
+
+        <div class="my-4 h-px w-24 mx-auto bg-gradient-to-r from-transparent via-amber-200/65 to-transparent"></div>
+
+        <p class="text-[11px] uppercase tracking-widest text-rose-200/70">Proudly Awarded To</p>
+        <p class="font-serif-luxury italic text-3xl text-white my-1">Isha</p>
+
+        <p class="mt-3 text-xs sm:text-sm leading-relaxed text-rose-100/85">
+          Recognizing her <span class="text-amber-100 font-semibold">unstoppable discipline</span>, fierce
+          <span class="text-pink-200 font-semibold">determination</span>, genuinely
+          <span class="text-amber-100 font-semibold">supportive heart</span>, and unforgettable vibe.
+        </p>
+
+        <div class="mt-5 pt-4 border-t border-white/10 grid grid-cols-2 gap-3 text-left text-xs">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-rose-200/55">Status</p>
+            <p class="font-serif-luxury italic text-base text-pink-200">100% Genuine</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] uppercase tracking-wider text-rose-200/55">Validity</p>
+            <p class="font-semibold text-amber-100">All of 2027</p>
+            <p class="text-[10px] text-rose-200/60">(Auto-renewable)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <button id="claimCertBtn" type="button" class="glow-btn w-full py-3.5 rounded-2xl font-semibold text-sm tracking-wide">
+          Claim Certificate 🏆
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. FOR YOUR EXAMS & BIG DREAMS SECTION -->
+    <section id="examSection" class="glass-card p-6 reveal-section">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-amber-200/90 font-semibold">Exam Wishes • 03</span>
+          <h2 class="font-serif-luxury text-xl font-semibold text-rose-50 mt-0.5">For Your Exams &amp; Big Dreams 📚✨</h2>
+        </div>
+        <span class="text-2xl float-slow">🍀</span>
+      </div>
+
+      <p class="text-sm leading-relaxed text-rose-100/85">
+        Tumhare upcoming exams ke liye dil se dher saari best wishes, Isha! Apni preparation aur discipline par poora bharosa rakho — jo mehnat tumne ki hai, woh zaroor rang laayegi. Bilkul stress mat lena, you’ve got this!
+      </p>
+
+      <div class="mt-5">
+        <button id="examBoostBtn" type="button" class="glow-btn w-full py-3.5 rounded-2xl font-semibold text-sm tracking-wide">
+          Tap for Exam Luck Boost 🍀
+        </button>
+      </div>
+
+      <div id="examBoostMsg" class="hidden mt-4 p-4 rounded-2xl bg-white/5 border border-amber-200/40 text-center text-sm text-amber-100 leading-relaxed transition-all"></div>
+      <p id="examBoostCount" class="hidden mt-2 text-center text-[11px] text-rose-200/65"></p>
+    </section>
+
+    <!-- 5. LITTLE 2027 PROMISES (3 TAP-TO-FLIP CARDS) -->
+    <section id="promisesSection" class="glass-card p-6 reveal-section">
+      <div class="text-center mb-5">
+        <span class="text-[11px] uppercase tracking-widest text-amber-200/90 font-semibold">Mini Appraisal • 04</span>
+        <h2 class="font-serif-luxury text-xl font-semibold text-rose-50 mt-0.5">Little 2027 Promises</h2>
+        <p class="text-xs text-rose-100/70 mt-1">Har card pe tap karo dekhne ke liye 💓</p>
+      </div>
+
+      <div class="space-y-3.5">
+        <!-- Promise 1 -->
+        <div class="promise-card" role="button" tabindex="0">
+          <div class="promise-inner">
+            <div class="promise-face promise-front flex-row items-center justify-between">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">Promise #1</span>
+                <p class="text-sm font-medium text-rose-50 mt-0.5">Tap to flip ✨</p>
+              </div>
+              <span class="text-xl">🤝</span>
+            </div>
+            <div class="promise-face promise-back">
+              <span class="text-[10px] uppercase tracking-widest text-amber-200 font-semibold mb-1">Always Backing Your Dreams</span>
+              <p class="text-sm font-medium text-white leading-snug">Exams hon ya bade goals, 2027 mein mera support hamesha full-time on rahega.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Promise 2 -->
+        <div class="promise-card" role="button" tabindex="0">
+          <div class="promise-inner">
+            <div class="promise-face promise-front flex-row items-center justify-between">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-pink-200 font-semibold">Promise #2</span>
+                <p class="text-sm font-medium text-rose-50 mt-0.5">Tap to flip ✨</p>
+              </div>
+              <span class="text-xl">🎉</span>
+            </div>
+            <div class="promise-face promise-back">
+              <span class="text-[10px] uppercase tracking-widest text-amber-200 font-semibold mb-1">Celebrating Every Win</span>
+              <p class="text-sm font-medium text-white leading-snug">Chhoti jeet ho ya bada milestone, hum dono milkar har win ko properly celebrate karenge.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Promise 3 -->
+        <div class="promise-card" role="button" tabindex="0">
+          <div class="promise-inner">
+            <div class="promise-face promise-front flex-row items-center justify-between">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-rose-200 font-semibold">Promise #3</span>
+                <p class="text-sm font-medium text-rose-50 mt-0.5">Tap to flip ✨</p>
+              </div>
+              <span class="text-xl">💫</span>
+            </div>
+            <div class="promise-face promise-back">
+              <span class="text-[10px] uppercase tracking-widest text-amber-200 font-semibold mb-1">Calm Vibes &amp; Real Talks</span>
+              <p class="text-sm font-medium text-white leading-snug">Hamesha positive energy, no fake drama — sirf genuine warmth aur honest saath.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SWEET CLOSING NOTE & VIRTUAL HUG -->
+    <section id="closingSection" class="glass-card p-6 sm:p-7 text-center reveal-section">
+      <div class="text-3xl mb-3 float-slow">✨💖</div>
+      <h2 class="font-serif-luxury text-2xl font-bold text-amber-100">Here's to a Fearless 2027</h2>
+
+      <p class="mt-3 text-sm leading-relaxed text-rose-100/85">
+        Dua hai ki 2027 tumhare liye fearless, peaceful aur super successful ho, Isha. Aise hi muskurati rehna, khud par bharosa rakhna aur apne har sapne ko jeet ke dikhana.
+      </p>
+
+      <div class="mt-6">
+        <button id="hugBtn" type="button" class="glow-btn w-full py-3.5 px-6 rounded-2xl font-semibold text-sm sm:text-base tracking-wide">
+          Send a Virtual Hug 🤗
+        </button>
+      </div>
+
+      <p id="hugCounter" class="mt-3 text-xs text-rose-200/75 min-h-[18px]">
+        Tap the button to send a warm hug
+      </p>
+
+      <div class="mt-6 pt-4 border-t border-white/10 text-[11px] text-rose-200/50 tracking-wide">
+        Made specially for Isha • 2027 Portal
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================
+       * 1. AMBIENT BOKEH SPARKLES & FX CONFETTI
+       * ========================================= */
+      const ambientCanvas = document.getElementById("ambientCanvas");
+      const ambientCtx = ambientCanvas.getContext("2d");
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let vibeOn = true;
+
+      const sparkles = [];
+      const confetti = [];
+
+      function resizeCanvases() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        ambientCanvas.width = width * dpr;
+        ambientCanvas.height = height * dpr;
+        ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        fxCanvas.width = width * dpr;
+        fxCanvas.height = height * dpr;
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSparkles() {
+        sparkles.length = 0;
+        const count = Math.min(40, Math.floor((width * height) / 14000));
+        const colors = ["#f5d69b", "#f3b5c4", "#ff8fab", "#ffffff"];
+        for (let i = 0; i < count; i++) {
+          sparkles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.2 + 0.8,
+            alpha: Math.random() * 0.55 + 0.2,
+            speedY: Math.random() * 0.28 + 0.08,
+            driftX: (Math.random() - 0.5) * 0.18,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      function drawAmbient() {
+        ambientCtx.clearRect(0, 0, width, height);
+        if (vibeOn) {
+          for (let i = 0; i < sparkles.length; i++) {
+            const s = sparkles[i];
+            s.y -= s.speedY;
+            s.x += s.driftX;
+            if (s.y < -10) {
+              s.y = height + 10;
+              s.x = Math.random() * width;
+            }
+            if (s.x < -10) s.x = width + 10;
+            if (s.x > width + 10) s.x = -10;
+
+            ambientCtx.globalAlpha = s.alpha;
+            ambientCtx.fillStyle = s.color;
+            ambientCtx.beginPath();
+            ambientCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ambientCtx.fill();
+          }
+          ambientCtx.globalAlpha = 1;
+        }
+        requestAnimationFrame(drawAmbient);
+      }
+
+      function burstConfetti(originX, originY, count = 48, soft = false) {
+        const palette = ["#f5d69b", "#f3b5c4", "#ff8fab", "#ffd6e0", "#ffffff"];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = soft ? (Math.random() * 4.5 + 2) : (Math.random() * 7 + 3);
+          confetti.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            size: Math.random() * 6 + 3.5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            alpha: 1,
+            gravity: soft ? 0.11 : 0.18,
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.2
+          });
+        }
+      }
+
+      function animateFX() {
+        fxCtx.clearRect(0, 0, width, height);
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const p = confetti[i];
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotSpeed;
+          p.alpha -= 0.013;
+
+          if (p.alpha <= 0 || p.y > height + 30) {
+            confetti.splice(i, 1);
+            continue;
+          }
+
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rotation);
+          fxCtx.globalAlpha = Math.max(0, p.alpha);
+          fxCtx.fillStyle = p.color;
+          fxCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 1.8);
+          fxCtx.restore();
+        }
+        requestAnimationFrame(animateFX);
+      }
+
+      function spawnFloatingHearts(count = 14) {
+        const emojis = ["💖", "💓", "✨", "💗", "🤗"];
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement("span");
+          heart.className = "floating-heart";
+          heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          heart.style.left = Math.random() * 88 + 6 + "vw";
+          heart.style.bottom = Math.random() * 14 + 8 + "vh";
+          heart.style.animationDelay = Math.random() * 0.5 + "s";
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 3000);
+        }
+      }
+
+      /* Vibe toggle button */
+      const vibeToggle = document.getElementById("vibeToggle");
+      const vibeLabel = document.getElementById("vibeLabel");
+      vibeToggle.addEventListener("click", () => {
+        vibeOn = !vibeOn;
+        vibeToggle.classList.toggle("vibe-active", vibeOn);
+        vibeLabel.textContent = vibeOn ? "Vibe: On" : "Vibe: Off";
+      });
+
+      /* =========================================
+       * 2. SCROLL REVEAL & HERO OPEN BUTTON
+       * ========================================= */
+      const revealSections = document.querySelectorAll(".reveal-section");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      }, { threshold: 0.12 });
+
+      revealSections.forEach((sec) => observer.observe(sec));
+
+      const openSurpriseBtn = document.getElementById("openSurpriseBtn");
+      openSurpriseBtn.addEventListener("click", () => {
+        const rect = openSurpriseBtn.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top, 65);
+        revealSections.forEach((sec) => sec.classList.add("visible"));
+        document.getElementById("scratchSection").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      /* =========================================
+       * 3. INTERACTIVE GOLDEN SCRATCH CARD
+       * ========================================= */
+      const scratchWrapper = document.getElementById("scratchWrapper");
+      const scratchCanvas = document.getElementById("scratchCanvas");
+      const scratchCtx = scratchCanvas.getContext("2d");
+      const scratchStatus = document.getElementById("scratchStatus");
+      const revealScratchBtn = document.getElementById("revealScratchBtn");
+
+      let isScratching = false;
+      let isRevealed = false;
+      let scratchMoves = 0;
+
+      function initScratchCard() {
+        const rect = scratchWrapper.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        scratchCanvas.width = rect.width;
+        scratchCanvas.height = rect.height;
+        scratchCanvas.style.opacity = "1";
+        scratchCanvas.style.pointerEvents = "auto";
+        scratchCtx.globalCompositeOperation = "source-over";
+
+        // Rich rose-gold foil gradient
+        const grad = scratchCtx.createLinearGradient(0, 0, rect.width, rect.height);
+        grad.addColorStop(0, "#d4af37");
+        grad.addColorStop(0.35, "#f5d69b");
+        grad.addColorStop(0.7, "#e8b4bc");
+        grad.addColorStop(1, "#c9973e");
+        scratchCtx.fillStyle = grad;
+        scratchCtx.fillRect(0, 0, rect.width, rect.height);
+
+        // Subtle shimmer stripes
+        scratchCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        for (let x = -rect.height; x < rect.width; x += 28) {
+          scratchCtx.beginPath();
+          scratchCtx.moveTo(x, 0);
+          scratchCtx.lineTo(x + 12, 0);
+          scratchCtx.lineTo(x - rect.height + 12, rect.height);
+          scratchCtx.lineTo(x - rect.height, rect.height);
+          scratchCtx.closePath();
+          scratchCtx.fill();
+        }
+
+        // Overlay text
+        scratchCtx.fillStyle = "#2b1620";
+        scratchCtx.font = "600 15px 'Plus Jakarta Sans', sans-serif";
+        scratchCtx.textAlign = "center";
+        scratchCtx.textBaseline = "middle";
+        scratchCtx.fillText("✨ Scratch Here With Your Finger ✨", rect.width / 2, rect.height / 2);
+      }
+
+      function revealScratchCard() {
+        if (isRevealed) return;
+        isRevealed = true;
+        scratchCanvas.style.opacity = "0";
+        scratchCanvas.style.pointerEvents = "none";
+        scratchStatus.textContent = "Message unlocked! ✨";
+        const rect = scratchWrapper.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 42, true);
+      }
+
+      function getPointerPos(e) {
+        const rect = scratchCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function scratchAt(e) {
+        if (!isScratching || isRevealed) return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        scratchCtx.globalCompositeOperation = "destination-out";
+        scratchCtx.beginPath();
+        scratchCtx.arc(pos.x, pos.y, 26, 0, Math.PI * 2);
+        scratchCtx.fill();
+
+        scratchMoves += 1;
+        if (scratchMoves > 26) {
+          revealScratchCard();
+        }
+      }
+
+      scratchCanvas.addEventListener("mousedown", (e) => { isScratching = true; scratchAt(e); });
+      window.addEventListener("mouseup", () => { isScratching = false; });
+      scratchCanvas.addEventListener("mousemove", scratchAt);
+
+      scratchCanvas.addEventListener("touchstart", (e) => { isScratching = true; scratchAt(e); }, { passive: false });
+      scratchCanvas.addEventListener("touchmove", scratchAt, { passive: false });
+      window.addEventListener("touchend", () => { isScratching = false; });
+
+      revealScratchBtn.addEventListener("click", revealScratchCard);
+
+      /* =========================================
+       * 4. OFFICIAL CERTIFICATE CLAIM STAMP
+       * ========================================= */
+      const claimCertBtn = document.getElementById("claimCertBtn");
+      const approvedStamp = document.getElementById("approvedStamp");
+      let certClaimed = false;
+
+      claimCertBtn.addEventListener("click", () => {
+        approvedStamp.classList.add("show");
+        const rect = claimCertBtn.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top, 70);
+        if (!certClaimed) {
+          certClaimed = true;
+          claimCertBtn.textContent = "Certificate Claimed ✓";
+        }
+      });
+
+      /* =========================================
+       * 5. EXAM LUCK BOOST (5 UNIQUE MESSAGES)
+       * ========================================= */
+      const examBoostBtn = document.getElementById("examBoostBtn");
+      const examBoostMsg = document.getElementById("examBoostMsg");
+      const examBoostCount = document.getElementById("examBoostCount");
+
+      const examQuotes = [
+        "1/5 • Discipline beats stress every single time — aur tumhara discipline already top-tier hai. You've got this! 🍀",
+        "2/5 • Ek chapter at a time, bilkul calm mind ke saath. Paper dekhte hi saari prep smoothly yaad aayegi 📚✨",
+        "3/5 • Tumne pehle bhi prove kiya hai ki jo mushkil lagta hai, tum woh karke dikhati ho. Trust yourself 💫",
+        "4/5 • Zero overthinking, 100% self-belief. Deep breath lo aur apna best de kar aao — we're cheering for you!",
+        "5/5 • Best of luck, Isha! Exams ke baad ek proper celebration aur feast toh bilkul banta hai 🎉💓"
+      ];
+      let boostIndex = 0;
+
+      examBoostBtn.addEventListener("click", () => {
+        examBoostMsg.textContent = examQuotes[boostIndex % examQuotes.length];
+        boostIndex += 1;
+        examBoostMsg.classList.remove("hidden");
+        examBoostCount.classList.remove("hidden");
+        examBoostCount.textContent = `Tap again for another boost (${boostIndex} sent ✨)`;
+
+        const rect = examBoostBtn.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top, 38, true);
+        spawnFloatingHearts(5);
+      });
+
+      /* =========================================
+       * 6. TAP-TO-FLIP PROMISE CARDS
+       * ========================================= */
+      document.querySelectorAll(".promise-card").forEach((card) => {
+        const toggleCard = () => {
+          card.classList.toggle("flipped");
+          if (card.classList.contains("flipped")) {
+            const rect = card.getBoundingClientRect();
+            burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 20, true);
+          }
+        };
+        card.addEventListener("click", toggleCard);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      /* =========================================
+       * 7. VIRTUAL HUG & HEART COUNTER
+       * ========================================= */
+      const hugBtn = document.getElementById("hugBtn");
+      const hugCounter = document.getElementById("hugCounter");
+      let hugs = 0;
+
+      hugBtn.addEventListener("click", () => {
+        hugs += 1;
+        spawnFloatingHearts(18);
+        const rect = hugBtn.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top, 45, true);
+        hugCounter.textContent = hugs === 1
+          ? "1 warm virtual hug sent to Isha 🤗💓"
+          : `${hugs} warm virtual hugs delivered! 2027 vibes maxed out ✨`;
+      });
+
+      /* Initialize on load & resize */
+      window.addEventListener("resize", () => {
+        resizeCanvases();
+        initSparkles();
+        if (!isRevealed) initScratchCard();
+      });
+
+      window.addEventListener("load", () => {
+        resizeCanvases();
+        initSparkles();
+        drawAmbient();
+        animateFX();
+        initScratchCard();
+      });
+    })();
+  </script>
+</body>
+</html>
